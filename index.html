@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bảng tuần hoàn 118 nguyên tố</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    padding:20px;
+    background:linear-gradient(140deg,#0b1220,#14243a);
+    color:#eef4ff;
+    font-family:Arial,sans-serif;
+}
+
+header{
+    text-align:center;
+    margin:10px auto 25px;
+}
+
+h1{
+    font-size:clamp(24px,4vw,38px);
+}
+
+header p{
+    color:#a9b8ce;
+}
+
+.tools{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input{
+    width:min(450px,100%);
+    padding:13px;
+    border:1px solid #30435e;
+    border-radius:10px;
+    background:#101b2c;
+    color:white;
+    font-size:15px;
+}
+
+.legend{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:20px;
+}
+
+.tag{
+    padding:7px 10px;
+    border-radius:20px;
+    background:#1b2a40;
+    font-size:12px;
+}
+
+.wrap{
+    overflow-x:auto;
+    max-width:1500px;
+    margin:auto;
+}
+
+table{
+    border-collapse:separate;
+    border-spacing:4px;
+    margin:auto;
+    min-width:1120px;
+}
+
+th{
+    font-size:12px;
+    color:#a9b8ce;
+    min-width:54px;
+}
+
+td{
+    width:58px;
+    height:72px;
+    padding:4px;
+    border-radius:8px;
+    text-align:center;
+    cursor:pointer;
+    border:1px solid #ffffff30;
+    transition:.15s;
+}
+
+td:hover{
+    filter:brightness(1.3);
+    transform:translateY(-3px);
+    outline:1px solid white;
+}
+
+.empty{
+    border:0;
+    cursor:default;
+    background:transparent;
+}
+
+.empty:hover{
+    transform:none;
+    outline:none;
+}
+
+.num{
+    display:block;
+    font-size:10px;
+    text-align:left;
+}
+
+.sym{
+    display:block;
+    font-size:21px;
+    font-weight:bold;
+}
+
+.name{
+    display:block;
+    font-size:9px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.alkali{background:#b84f55}
+.alkaline{background:#bb793d}
+.transition{background:#a28a36}
+.post{background:#548d78}
+.metalloid{background:#4d8caa}
+.nonmetal{background:#4775b8}
+.halogen{background:#8062b2}
+.noble{background:#a05291}
+.lanth{background:#9a6a9b}
+.act{background:#7665a8}
+
+/* Ô mở rộng Lantan và Actini */
+.series-trigger{
+    background:#344b68;
+    border:2px solid #8ba6c7;
+    color:white;
+    cursor:pointer;
+}
+
+.series-trigger:hover{
+    background:#52769e;
+}
+
+.series-trigger .sym{
+    font-size:16px;
+}
+
+.series-row{
+    display:none;
+}
+
+.series-row td{
+    height:72px;
+}
+
+.note{
+    max-width:1200px;
+    margin:20px auto;
+    color:#a9b8ce;
+    font-size:13px;
+    line-height:1.6;
+    text-align:center;
+}
+
+/* Hộp thông tin nguyên tố */
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#000b;
+    z-index:10;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+}
+
+.dialog{
+    width:min(460px,100%);
+    background:#142238;
+    border:1px solid #38506e;
+    border-radius:18px;
+    padding:22px;
+    position:relative;
+    box-shadow:0 20px 70px #0009;
+}
+
+.close{
+    position:absolute;
+    right:14px;
+    top:12px;
+    background:#263b58;
+    color:white;
+    border:0;
+    padding:8px 12px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.big{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    margin:15px 0 20px;
+}
+
+.tile{
+    width:95px;
+    height:95px;
+    border-radius:14px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+.tile strong{
+    font-size:38px;
+}
+
+.subtitle{
+    color:#a9b8ce;
+    font-size:13px;
+}
+
+.details{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+}
+
+.detail{
+    background:#0d192a;
+    padding:11px;
+    border-radius:9px;
+}
+
+.detail span{
+    display:block;
+    color:#a9b8ce;
+    font-size:11px;
+    margin-bottom:5px;
+}
+
+.detail b{
+    font-size:14px;
+}
+
+@media(max-width:600px){
+    body{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🧪 BẢNG TUẦN HOÀN HÓA HỌC</h1>
+    <p>Khám phá thông tin của 118 nguyên tố hóa học</p>
+</header>
+
+<div class="tools">
+    <input
+        id="search"
+        type="search"
+        placeholder="Tìm tên, ký hiệu hoặc số hiệu nguyên tử..."
+        oninput="filterElements()">
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="wrap">
+    <table id="periodic"></table>
+</div>
+
+<p class="note">
+    Nhấn vào từng nguyên tố để xem thông tin chi tiết.<br>
+    Nhấn vào ô Lantan hoặc Actini để mở rộng các nguyên tố thuộc hai họ này.
+</p>
+
+<!-- Hộp thông tin -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+
+    <div class="dialog">
+
+        <button class="close" onclick="closeModal()">Đóng ✕</button>
+
+        <div class="big">
+
+            <div class="tile" id="tile">
+                <small id="mnum"></small>
+                <strong id="msym"></strong>
+            </div>
+
+            <div>
+                <h2 id="mname"></h2>
+                <div class="subtitle" id="mcategory"></div>
+            </div>
+
+        </div>
+
+        <div class="details" id="details"></div>
+
+    </div>
+</div>
+
+<script>
+
+// DỮ LIỆU 118 NGUYÊN TỐ
+// [Số hiệu, Ký hiệu, Tên Việt, Tên Anh, Nhóm, Chu kì, Loại, Nguyên tử khối]
+
+const raw = [
+
+[1,'H','Hydro','Hydrogen',1,1,'nonmetal','1.008'],
+[2,'He','Heli','Helium',18,1,'noble','4.0026'],
+
+[3,'Li','Liti','Lithium',1,2,'alkali','6.94'],
+[4,'Be','Beri','Beryllium',2,2,'alkaline','9.0122'],
+[5,'B','Bo','Boron',13,2,'metalloid','10.81'],
+[6,'C','Cacbon','Carbon',14,2,'nonmetal','12.011'],
+[7,'N','Nitơ','Nitrogen',15,2,'nonmetal','14.007'],
+[8,'O','Oxi','Oxygen',16,2,'nonmetal','15.999'],
+[9,'F','Flo','Fluorine',17,2,'halogen','18.998'],
+[10,'Ne','Neon','Neon',18,2,'noble','20.180'],
+
+[11,'Na','Natri','Sodium',1,3,'alkali','22.990'],
+[12,'Mg','Magie','Magnesium',2,3,'alkaline','24.305'],
+[13,'Al','Nhôm','Aluminium',13,3,'post','26.982'],
+[14,'Si','Silic','Silicon',14,3,'metalloid','28.085'],
+[15,'P','Photpho','Phosphorus',15,3,'nonmetal','30.974'],
+[16,'S','Lưu huỳnh','Sulfur',16,3,'nonmetal','32.06'],
+[17,'Cl','Clo','Chlorine',17,3,'halogen','35.45'],
+[18,'Ar','Argon','Argon',18,3,'noble','39.948'],
+
+[19,'K','Kali','Potassium',1,4,'alkali','39.098'],
+[20,'Ca','Canxi','Calcium',2,4,'alkaline','40.078'],
+[21,'Sc','Scandi','Scandium',3,4,'transition','44.956'],
+[22,'Ti','Titan','Titanium',4,4,'transition','47.867'],
+[23,'V','Vanadi','Vanadium',5,4,'transition','50.942'],
+[24,'Cr','Crom','Chromium',6,4,'transition','51.996'],
+[25,'Mn','Mangan','Manganese',7,4,'transition','54.938'],
+[26,'Fe','Sắt','Iron',8,4,'transition','55.845'],
+[27,'Co','Coban','Cobalt',9,4,'transition','58.933'],
+[28,'Ni','Niken','Nickel',10,4,'transition','58.693'],
+[29,'Cu','Đồng','Copper',11,4,'transition','63.546'],
+[30,'Zn','Kẽm','Zinc',12,4,'transition','65.38'],
+[31,'Ga','Gali','Gallium',13,4,'post','69.723'],
+[32,'Ge','Gecmani','Germanium',14,4,'metalloid','72.630'],
+[33,'As','Asen','Arsenic',15,4,'metalloid','74.922'],
+[34,'Se','Selen','Selenium',16,4,'nonmetal','78.971'],
+[35,'Br','Brom','Bromine',17,4,'halogen','79.904'],
+[36,'Kr','Krypton','Krypton',18,4,'noble','83.798'],
+
+[37,'Rb','Rubidi','Rubidium',1,5,'alkali','85.468'],
+[38,'Sr','Stronti','Strontium',2,5,'alkaline','87.62'],
+[39,'Y','Ytri','Yttrium',3,5,'transition','88.906'],
+[40,'Zr','Zirconi','Zirconium',4,5,'transition','91.224'],
+[41,'Nb','Niobi','Niobium',5,5,'transition','92.906'],
+[42,'Mo','Molypden','Molybdenum',6,5,'transition','95.95'],
+[43,'Tc','Tecneti','Technetium',7,5,'transition','98'],
+[44,'Ru','Rutheni','Ruthenium',8,5,'transition','101.07'],
+[45,'Rh','Rhodi','Rhodium',9,5,'transition','102.91'],
+[46,'Pd','Paladi','Palladium',10,5,'transition','106.42'],
+[47,'Ag','Bạc','Silver',11,5,'transition','107.87'],
+[48,'Cd','Cadimi','Cadmium',12,5,'transition','112.41'],
+[49,'In','Indi','Indium',13,5,'post','114.82'],
+[50,'Sn','Thiếc','Tin',14,5,'post','118.71'],
+[51,'Sb','Antimon','Antimony',15,5,'metalloid','121.76'],
+[52,'Te','Telua','Tellurium',16,5,'metalloid','127.60'],
+[53,'I','Iot','Iodine',17,5,'halogen','126.90'],
+[54,'Xe','Xenon','Xenon',18,5,'noble','131.29'],
+
+[55,'Cs','Xesi','Cesium',1,6,'alkali','132.91'],
+[56,'Ba','Bari','Barium',2,6,'alkaline','137.33'],
+
+[57,'La','Lantan','Lanthanum',3,6,'lanth','138.91'],
+[58,'Ce','Xeri','Cerium',3,6,'lanth','140.12'],
+[59,'Pr','Prazeodim','Praseodymium',3,6,'lanth','140.91'],
+[60,'Nd','Neodim','Neodymium',3,6,'lanth','144.24'],
+[61,'Pm','Prometi','Promethium',3,6,'lanth','145'],
+[62,'Sm','Samari','Samarium',3,6,'lanth','150.36'],
+[63,'Eu','Europi','Europium',3,6,'lanth','151.96'],
+[64,'Gd','Gadolini','Gadolinium',3,6,'lanth','157.25'],
+[65,'Tb','Terbi','Terbium',3,6,'lanth','158.93'],
+[66,'Dy','Dysprosi','Dysprosium',3,6,'lanth','162.50'],
+[67,'Ho','Holmi','Holmium',3,6,'lanth','164.93'],
+[68,'Er','Erbi','Erbium',3,6,'lanth','167.26'],
+[69,'Tm','Thuli','Thulium',3,6,'lanth','168.93'],
+[70,'Yb','Ytterbi','Ytterbium',3,6,'lanth','173.05'],
+[71,'Lu','Luteti','Lutetium',3,6,'lanth','174.97'],
+
+[72,'Hf','Hafni','Hafnium',4,6,'transition','178.49'],
+[73,'Ta','Tantan','Tantalum',5,6,'transition','180.95'],
+[74,'W','Vonfram','Tungsten',6,6,'transition','183.84'],
+[75,'Re','Rheni','Rhenium',7,6,'transition','186.21'],
+[76,'Os','Osmi','Osmium',8,6,'transition','190.23'],
+[77,'Ir','Iridi','Iridium',9,6,'transition','192.22'],
+[78,'Pt','Platin','Platinum',10,6,'transition','195.08'],
+[79,'Au','Vàng','Gold',11,6,'transition','196.97'],
+[80,'Hg','Thủy ngân','Mercury',12,6,'transition','200.59'],
+[81,'Tl','Tali','Thallium',13,6,'post','204.38'],
+[82,'Pb','Chì','Lead',14,6,'post','207.2'],
+[83,'Bi','Bitmut','Bismuth',15,6,'post','208.98'],
+[84,'Po','Poloni','Polonium',16,6,'post','209'],
+[85,'At','Astatin','Astatine',17,6,'halogen','210'],
+[86,'Rn','Radon','Radon',18,6,'noble','222'],
+
+[87,'Fr','Franxi','Francium',1,7,'alkali','223'],
+[88,'Ra','Radi','Radium',2,7,'alkaline','226'],
+
+[89,'Ac','Actini','Actinium',3,7,'act','227'],
+[90,'Th','Thori','Thorium',3,7,'act','232.04'],
+[91,'Pa','Protactini','Protactinium',3,7,'act','231.04'],
+[92,'U','Urani','Uranium',3,7,'act','238.03'],
+[93,'Np','Neptuni','Neptunium',3,7,'act','237'],
+[94,'Pu','Plutoni','Plutonium',3,7,'act','244'],
+[95,'Am','Americi','Americium',3,7,'act','243'],
+[96,'Cm','Curi','Curium',3,7,'act','247'],
+[97,'Bk','Berkeli','Berkelium',3,7,'act','247'],
+[98,'Cf','Californi','Californium',3,7,'act','251'],
+[99,'Es','Einsteini','Einsteinium',3,7,'act','252'],
+[100,'Fm','Fermi','Fermium',3,7,'act','257'],
+[101,'Md','Mendelevi','Mendelevium',3,7,'act','258'],
+[102,'No','Nobeli','Nobelium',3,7,'act','259'],
+[103,'Lr','Lawrenci','Lawrencium',3,7,'act','266'],
+
+[104,'Rf','Rutherfordi','Rutherfordium',4,7,'transition','267'],
+[105,'Db','Dubni','Dubnium',5,7,'transition','268'],
+[106,'Sg','Seaborgi','Seaborgium',6,7,'transition','269'],
+[107,'Bh','Bohri','Bohrium',7,7,'transition','270'],
+[108,'Hs','Hassi','Hassium',8,7,'transition','277'],
+[109,'Mt','Meitneri','Meitnerium',9,7,'transition','278'],
+[110,'Ds','Darmstadti','Darmstadtium',10,7,'transition','281'],
+[111,'Rg','Roentgeni','Roentgenium',11,7,'transition','282'],
+[112,'Cn','Copernixi','Copernicium',12,7,'transition','285'],
+[113,'Nh','Nihoni','Nihonium',13,7,'post','286'],
+[114,'Fl','Flerovi','Flerovium',14,7,'post','289'],
+[115,'Mc','Moscovi','Moscovium',15,7,'post','290'],
+[116,'Lv','Livermori','Livermorium',16,7,'post','293'],
+[117,'Ts','Tennessine','Tennessine',17,7,'halogen','294'],
+[118,'Og','Oganesson','Oganesson',18,7,'noble','294']
+
+];
+
+// TÊN CÁC NHÓM NGUYÊN TỐ
+
+const labels={
+alkali:'Kim loại kiềm',
+alkaline:'Kim loại kiềm thổ',
+transition:'Kim loại chuyển tiếp',
+post:'Kim loại hậu chuyển tiếp',
+metalloid:'Á kim',
+nonmetal:'Phi kim',
+halogen:'Halogen',
+noble:'Khí hiếm',
+lanth:'Họ Lantan',
+act:'Họ Actini'
+};
+
+const colors={
+alkali:'#b84f55',
+alkaline:'#bb793d',
+transition:'#a28a36',
+post:'#548d78',
+metalloid:'#4d8caa',
+nonmetal:'#4775b8',
+halogen:'#8062b2',
+noble:'#a05291',
+lanth:'#9a6a9b',
+act:'#7665a8'
+};
+
+// HIỂN THỊ CHÚ THÍCH MÀU
+
+document.getElementById('legend').innerHTML=
+Object.keys(labels).map(k=>
+`<span class="tag">
+<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${colors[k]};margin-right:5px"></span>
+${labels[k]}
+</span>`
+).join('');
+
+// TẠO Ô NGUYÊN TỐ
+
+function cell(e){
+    return `
+    <td class="${e[6]}" data-z="${e[0]}"
+    onclick="showElement(${e[0]})">
+
+        <span class="num">${e[0]}</span>
+        <span class="sym">${e[1]}</span>
+        <span class="name">${e[2]}</span>
+
+    </td>`;
+}
+
+function empty(){
+    return '<td class="empty"></td>';
+}
+
+// TẠO BẢNG TUẦN HOÀN
+
+function makeTable(){
+
+    let out='<tr><th></th>';
+
+    for(let i=1;i<=18;i++){
+        out+=`<th>${i}</th>`;
+    }
+
+    out+='</tr>';
+
+    for(let p=1;p<=7;p++){
+
+        out+=`<tr><th>Chu kì ${p}</th>`;
+
+        for(let g=1;g<=18;g++){
+
+            // Ô MỞ RỘNG LANTAN
+            if(p===6 && g===3){
+
+                out+=`
+                <td class="series-trigger"
+                id="lanth-button"
+                onclick="toggleSeries('lanth-row','lanth-button')">
+
+                    <span class="sym">57–71</span>
+                    <span class="name">LANTAN ▼</span>
+
+                </td>`;
+
+                continue;
+            }
+
+            // Ô MỞ RỘNG ACTINI
+            if(p===7 && g===3){
+
+                out+=`
+                <td class="series-trigger"
+                id="act-button"
+                onclick="toggleSeries('act-row','act-button')">
+
+                    <span class="sym">89–103</span>
+                    <span class="name">ACTINI ▼</span>
+
+                </td>`;
+
+                continue;
+            }
+
+            let e=raw.find(x=>
+                x[4]===g &&
+                x[5]===p &&
+                x[6]!=='lanth' &&
+                x[6]!=='act'
+            );
+
+            out+=e?cell(e):empty();
+        }
+
+        out+='</tr>';
+    }
+
+    // HÀNG LANTAN ẨN BAN ĐẦU
+
+    out+=`
+    <tr id="lanth-row" class="series-row">
+        <th>Lantan</th>
+        <td colspan="2"></td>
+    `;
+
+    raw.filter(e=>e[6]==='lanth').forEach(e=>{
+        out+=cell(e);
+    });
+
+    out+='</tr>';
+
+    // HÀNG ACTINI ẨN BAN ĐẦU
+
+    out+=`
+    <tr id="act-row" class="series-row">
+        <th>Actini</th>
+        <td colspan="2"></td>
+    `;
+
+    raw.filter(e=>e[6]==='act').forEach(e=>{
+        out+=cell(e);
+    });
+
+    out+='</tr>';
+
+    document.getElementById('periodic').innerHTML=out;
+}
+
+// BẬT / TẮT HÀNG LANTAN VÀ ACTINI
+
+function toggleSeries(id,buttonId){
+
+    const row=document.getElementById(id);
+    const button=document.getElementById(buttonId);
+
+    const isOpen=row.style.display==='table-row';
+
+    row.style.display=isOpen?'none':'table-row';
+
+    if(buttonId==='lanth-button'){
+        button.querySelector('.name').textContent=
+            isOpen?'LANTAN ▼':'LANTAN ▲';
+    }
+
+    if(buttonId==='act-button'){
+        button.querySelector('.name').textContent=
+            isOpen?'ACTINI ▼':'ACTINI ▲';
+    }
+}
+
+// HIỂN THỊ THÔNG TIN NGUYÊN TỐ
+
+function showElement(z){
+
+    const e=raw.find(x=>x[0]===z);
+
+    if(!e)return;
+
+    document.getElementById('tile').style.background=colors[e[6]];
+
+    document.getElementById('mnum').textContent=
+        'Số hiệu '+e[0];
+
+    document.getElementById('msym').textContent=e[1];
+
+    document.getElementById('mname').textContent=
+        e[2]+' ('+e[3]+')';
+
+    document.getElementById('mcategory').textContent=
+        labels[e[6]];
+
+    const groupName=
+        e[6]==='lanth'?'Họ Lantan':
+        e[6]==='act'?'Họ Actini':
+        e[4];
+
+    const items=[
+
+        ['Số hiệu nguyên tử',e[0]],
+        ['Ký hiệu hóa học',e[1]],
+        ['Tên tiếng Việt',e[2]],
+        ['Tên tiếng Anh',e[3]],
+        ['Nhóm',groupName],
+        ['Chu kì',e[5]],
+        ['Phân loại',labels[e[6]]],
+        ['Nguyên tử khối gần đúng',e[7]],
+        ['Số proton',e[0]],
+        ['Số electron (nguyên tử trung hòa)',e[0]]
+
+    ];
+
+    document.getElementById('details').innerHTML=
+        items.map(a=>`
+        <div class="detail">
+            <span>${a[0]}</span>
+            <b>${a[1]}</b>
+        </div>
+        `).join('');
+
+    document.getElementById('modal').style.display='flex';
+}
+
+// ĐÓNG HỘP THÔNG TIN
+
+function closeModal(){
+
+    document.getElementById('modal').style.display='none';
+
+}
+
+// TÌM KIẾM NGUYÊN TỐ
+
+function filterElements(){
+
+    const q=document.getElementById('search')
+        .value.trim().toLocaleLowerCase('vi');
+
+    document.querySelectorAll('td[data-z]').forEach(td=>{
+
+        const e=raw.find(x=>x[0]===Number(td.dataset.z));
+
+        const ok=!q||[
+            String(e[0]),
+            e[1],
+            e[2],
+            e[3]
+        ].some(v=>String(v).toLocaleLowerCase('vi').includes(q));
+
+        td.style.opacity=ok?'1':'.15';
+        td.style.filter=ok?'none':'grayscale(1)';
+
+    });
+
+}
+
+// PHÍM ESC ĐỂ ĐÓNG
+
+document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+        closeModal();
+    }
+});
+
+// KHỞI TẠO BẢNG
+
+makeTable();
+
+</script>
+
+</body>
+</html>
